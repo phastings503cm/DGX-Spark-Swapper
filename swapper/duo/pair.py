@@ -36,8 +36,8 @@ DEMO = os.environ.get("DUO_DEMO", "") == "1" or _SWAPPER_DEMO
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CATALOG_PATH = os.path.join(ROOT, "catalog.json")
-DUO_STATE_DEFAULT = "/var/lib/spark-swapper-duo"
-DUO_CONF_DEFAULT = "/etc/spark-swapper-duo"
+DUO_STATE_DEFAULT = "/var/lib/spark-duo"
+DUO_CONF_DEFAULT = "/etc/spark-duo"
 PRIVACY_ENV = {"TENSORFOLD_NO_UPDATE_CHECK": "1", "DO_NOT_TRACK": "1", "HF_HUB_DISABLE_TELEMETRY": "1",
                "VLLM_NO_USAGE_STATS": "1", "HF_HUB_DISABLE_XET": "1"}
 LIVE_RE = re.compile(r"(is now LIVE|is UP|is ready and serving|is running:)")

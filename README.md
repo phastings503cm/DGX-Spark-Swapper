@@ -1,5 +1,8 @@
 # Spark Swapper
 
+> **Fork note — Spark Duo.** This fork adds a portal for **pairs** of DGX Sparks (two-Spark recipes from
+> mia-ai.net): see [DUO.md](DUO.md). The Swapper below is unchanged.
+
 A calm, multi-user web control panel for local LLM boxes — the **NVIDIA DGX Spark**
 and the **AMD Strix Halo** (Ryzen AI Max+ 395, 128 GB). Switch between the models it
 serves with one click, install new ones with their published speed and context in
