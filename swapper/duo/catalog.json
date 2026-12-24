@@ -1,0 +1,593 @@
+{
+  "_comment": "Duo Spark catalog: models meant for TWO DGX Sparks (mia-ai.net/models?for=spark:2). Each entry tells duo_engine.py how to configure, install, start and stop a pair recipe on the head Spark, and how to point OpenClaw (both Sparks) at it. {{...}} placeholders are filled from the site config (/etc/spark-swapper/duo.json).",
+  "catalog_version": 1,
+  "models": {
+    "deepseek1214": {
+      "order": 1,
+      "title": "DeepSeek V4.1 Flash 1214",
+      "tagline": "The one serving now: DeepSeek V4.1 Flash 1214 EXL3 2.92-bit on TensorFold with DSpark drafts, 1M context.",
+      "engine": "TensorFold Zig \u00b7 EXL3 2.92-bit \u00b7 DSpark \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
+      "url": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks.git",
+      "dir": "{{HOME}}/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
+      "served_id": "DeepSeek-V4.1-Flash-1214",
+      "served_match": [
+        "DeepSeek-V4.1-Flash-1214"
+      ],
+      "containers": [
+        "dsv41-1017-exl3-tf",
+        "dsv41-vision"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "perf": {
+        "decode": 64.5,
+        "peak": 117.9,
+        "concurrency": 4,
+        "prefill": 3016.1,
+        "source": "mia-ai.net recipe card, 2 Sparks"
+      },
+      "openclaw": {
+        "provider": "dsv41",
+        "name": "DeepSeek V4.1 Flash 1214 (2x Spark)",
+        "context": 1048576,
+        "max_tokens": 65536
+      },
+      "preset": "local_sh",
+      "config_files": {
+        "scripts/local.sh": "# nemoclaw-w1 (.72) = head, worker over the direct CX7 link\nWORKER={{WORKER}}\nFABRIC_PEER={{WORKER_LINK_IP}}\nMODEL_DIR=$HOME/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw\nWORKER_MODEL_DIR=/home/phastings/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw\n"
+      },
+      "export_paths": [],
+      "prepare": [
+        "bash",
+        "-lc",
+        "if [ ! -f \"$HOME/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw/config.json\" ]; then hf download Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw --local-dir \"$HOME/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw\"; fi; bash ./scripts/prepare.sh"
+      ],
+      "prepare_note": "TensorFold has no ready-marker; prepare.sh runs on demand (builds the engine image, syncs weights, packs Engram, AOT assets).",
+      "ready": [
+        {
+          "file": "{{HOME}}/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/start.sh"
+        },
+        {
+          "file": "{{HOME}}/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/scripts/local.sh"
+        },
+        {
+          "file": "{{HOME}}/.local/state/dsv41-tensorfold/prepared"
+        },
+        {
+          "file": "{{HOME}}/models/hf/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw/config.json"
+        }
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "glm53tf": {
+      "order": 2,
+      "title": "GLM-5.3-Flash (EXL3, TensorFold)",
+      "tagline": "Already installed on this pair: GLM-5.3-Flash EXL3 4-bit on TensorFold's Zig engine with DFlash2 drafts, 1M context.",
+      "engine": "TensorFold Zig \u00b7 EXL3 4-bit \u00b7 DFlash2 \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold",
+      "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold.git",
+      "dir": "{{HOME}}/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold",
+      "served_id": "GLM-5.3-Flash-EXL3",
+      "served_match": [
+        "GLM-5.3-Flash-EXL3"
+      ],
+      "containers": [
+        "glm53-flash-tf"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "experimental": true,
+      "notes": [
+        "The earlier 2-Spark GLM recipe (still on this box, weights cached). mia-ai.net now points at GLM-5.3-Flash-DGX-Sparks-1104 (the 'GLM-5.3-Flash (1104 recipe)' card)."
+      ],
+      "perf": {
+        "decode": 47.8,
+        "peak": 87.3,
+        "concurrency": 4,
+        "prefill": 1801.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "glm53",
+        "name": "GLM-5.3 Flash (2x Spark)",
+        "context": 1048576,
+        "max_tokens": 65536
+      },
+      "preset": "local_sh",
+      "config_files": {
+        "scripts/local.sh": "# nemoclaw-w1 (.72) = head, worker over the direct CX7 link\nWORKER={{WORKER}}\nFABRIC_PEER={{WORKER_LINK_IP}}\n# Cached checkpoint rev 76c0b517 = pinned 078455ff + model-card/license-only commits (identical weights)\nMODEL_REVISION=76c0b5173166d2795dd48860f45d8224817f894c\n"
+      },
+      "export_paths": [],
+      "prepare": [
+        "bash",
+        "./scripts/prepare.sh"
+      ],
+      "prepare_note": "prepare.sh pulls/builds tensorfold-glm53:v0.6.0 and downloads ~164 GiB of weights on the head.",
+      "ready": [
+        {
+          "file": "{{HOME}}/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold/start.sh"
+        },
+        {
+          "file": "{{HOME}}/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold/scripts/local.sh"
+        },
+        {
+          "file": "{{HOME}}/.local/state/glm53-tensorfold/prepared"
+        },
+        {
+          "dir": "{{HOME}}/.cache/huggingface/hub/models--Mia-AiLab--GLM-5.3-Flash-EXL3-4bpw-TensorFold/snapshots"
+        }
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "glm53": {
+      "order": 3,
+      "title": "GLM-5.3-Flash (1104 recipe)",
+      "tagline": "GLM-5.3-Flash EXL3 4-bit with DFlash2 drafts on TensorFold \u2014 the recipe mia-ai.net now lists for 2 or 4 Sparks.",
+      "engine": "TensorFold 1.1.9 native (Zig) \u00b7 EXL3 4-bit \u00b7 DFlash2 \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104",
+      "url": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104.git",
+      "dir": "{{HOME}}/GLM-5.3-Flash-DGX-Sparks-1104",
+      "served_id": "GLM-5.3-Flash",
+      "served_match": [
+        "GLM-5.3-Flash"
+      ],
+      "containers": [
+        "glm53-spark"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "perf": {
+        "decode": 47.8,
+        "peak": 87.3,
+        "concurrency": 4,
+        "prefill": 1801.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "glm53",
+        "name": "GLM-5.3 Flash (2x Spark)",
+        "context": 1048576,
+        "max_tokens": 65536
+      },
+      "preset": "local_sh",
+      "config_files": {
+        "scripts/local.sh": "# Duo Spark: head + worker on the direct CX7 link\nWORKER={{WORKER}}\nFABRIC_PEER={{WORKER_LINK_IP}}\nPORT={{API_PORT}}\nWORKER_WEIGHTS=rsync\n"
+      },
+      "export_paths": [],
+      "prepare": [
+        "bash",
+        "./scripts/prepare.sh"
+      ],
+      "prepare_note": "First start/prepare builds the TensorFold engine image and downloads ~166 GiB of weights, then copies them to the worker.",
+      "ready": [
+        {
+          "file": "{{HOME}}/GLM-5.3-Flash-DGX-Sparks-1104/start.sh"
+        },
+        {
+          "file": "{{HOME}}/GLM-5.3-Flash-DGX-Sparks-1104/scripts/local.sh"
+        },
+        {
+          "file": "{{HOME}}/GLM-5.3-Flash-DGX-Sparks-1104/.state/prepared"
+        }
+      ],
+      "start_timeout_s": 5400,
+      "min_free_gib": 104
+    },
+    "qwen38tf": {
+      "order": 4,
+      "title": "Qwen3.8 Flash Next (TensorFold)",
+      "tagline": "NVIDIA's NVFP4 checkpoint on TensorFold's Zig engine with MTP drafts and 16-way shared rounds, up to 1M context.",
+      "engine": "TensorFold Zig \u00b7 NVFP4 \u00b7 MTP \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold",
+      "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold.git",
+      "dir": "{{HOME}}/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold",
+      "served_id": "Qwen3.8-Flash-Next",
+      "served_match": [
+        "Qwen3.8-Flash-Next",
+        "Qwen3.8-Flash-Next-INT4-AR"
+      ],
+      "containers": [
+        "qwen38-fn-tf"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "perf": {
+        "decode": 67.4,
+        "peak": 390.1,
+        "concurrency": 16,
+        "prefill": 2575.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "qwen38tf",
+        "name": "Qwen3.8 Flash Next (2x Spark, TensorFold)",
+        "context": 1048576,
+        "max_tokens": 32768
+      },
+      "preset": "local_sh",
+      "config_files": {
+        "scripts/local.sh": "# Duo Spark: head + worker on the direct CX7 link; weights over NFS from the head's HF cache\nWORKER={{WORKER}}\nFABRIC_PEER={{WORKER_LINK_IP}}\nWORKER_WEIGHTS=nfs\nPORT={{API_PORT}}\n"
+      },
+      "export_paths": [
+        "{{HOME}}/.cache/huggingface"
+      ],
+      "prepare": [
+        "bash",
+        "./scripts/prepare.sh"
+      ],
+      "prepare_note": "prepare.sh pulls/builds the TensorFold image (prebuilt from GHCR by digest) and downloads the ~124 GiB NVFP4 checkpoint; the worker reads it over NFS.",
+      "ready": [
+        {
+          "file": "{{HOME}}/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold/start.sh"
+        },
+        {
+          "file": "{{HOME}}/Qwen3.8-Flash-Dual-DGX-Sparks-TensorFold/scripts/local.sh"
+        },
+        {
+          "file": "{{HOME}}/.local/state/qwen38fn-tensorfold/prepared"
+        }
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "qwen38vllm": {
+      "order": 5,
+      "title": "Qwen3.8 Flash Next (vLLM)",
+      "tagline": "Qwen3.8 Flash Next NVFP4 across two Sparks with vLLM TP2+EP and MTP3 drafts, 262K native / 1M with YaRN.",
+      "engine": "vLLM \u00b7 NVFP4 \u00b7 MTP3 \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/Qwen3.8-Flash-Next-Dual-DGX-Sparks",
+      "url": "https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Dual-DGX-Sparks.git",
+      "dir": "{{HOME}}/Qwen3.8-Flash-Next-Dual-DGX-Sparks",
+      "served_id": "qwen3.8-flash-next",
+      "served_match": [
+        "qwen3.8-flash-next"
+      ],
+      "containers": [
+        "vllm-fn"
+      ],
+      "context": 262144,
+      "vision": true,
+      "perf": {
+        "decode": 54.4,
+        "peak": 207.0,
+        "concurrency": 8,
+        "prefill": 2962.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "qwen38",
+        "name": "Qwen3.8 Flash Next (2x Spark, vLLM)",
+        "context": 262144,
+        "max_tokens": 32768
+      },
+      "preset": "env_from_sample",
+      "env_file": ".env",
+      "env_sample": ".env.sample",
+      "env": {
+        "HEAD_IP": "{{HEAD_LINK_IP}}",
+        "WORKER_IP": "{{WORKER_LINK_IP}}",
+        "WORKER_USER": "",
+        "IFACE": "{{LINK_IFACE}}",
+        "IB_HCA": "={{IB_HCA}}",
+        "IB_GID_INDEX": "{{GID_INDEX}}",
+        "PORT": "{{API_PORT}}",
+        "NFS_SHARE": "true",
+        "NFS_SERVER_IP": "{{HEAD_LINK_IP}}"
+      },
+      "export_paths": [
+        "{{HOME}}/.cache/huggingface"
+      ],
+      "prepare": [
+        "bash",
+        "-lc",
+        "./download.sh && ./start.sh --no-launch"
+      ],
+      "prepare_note": "download.sh fetches ~133 GiB onto the head; start.sh --no-launch syncs/verifies the worker's read-only NFS mount of the head cache.",
+      "ready": [
+        {
+          "file": "{{HOME}}/Qwen3.8-Flash-Next-Dual-DGX-Sparks/start.sh"
+        },
+        {
+          "file": "{{HOME}}/Qwen3.8-Flash-Next-Dual-DGX-Sparks/.env"
+        },
+        {
+          "dir": "{{HOME}}/.cache/huggingface/hub/models--nvidia--Qwen3.8-Flash-Next-NVFP4"
+        }
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "dsv4flash": {
+      "order": 6,
+      "title": "DeepSeek V4 Flash",
+      "tagline": "DeepSeek V4 Flash (Vision-Exp) with DSpark speculative decoding on vLLM, 1M context, 2 or 3 Sparks.",
+      "engine": "vLLM \u00b7 DSpark \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark",
+      "url": "https://github.com/MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark.git",
+      "dir": "{{HOME}}/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark",
+      "served_id": "deepseek-v4-flash-vision-exp",
+      "served_match": [
+        "deepseek-v4-flash-vision-exp"
+      ],
+      "containers": [
+        "deepseek-v4-flash-vllm-dspark-1"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "perf": {
+        "decode": 38.6,
+        "peak": 139.0,
+        "concurrency": 6,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "dsv4flash",
+        "name": "DeepSeek V4 Flash (2x Spark, vLLM)",
+        "context": 1048576,
+        "max_tokens": 32768
+      },
+      "preset": "env_from_sample",
+      "env_file": ".env.dspark",
+      "env_sample": ".env.dspark.example",
+      "env": {
+        "WORKER_HOST": "{{WORKER}}",
+        "MASTER_ADDR": "{{HEAD_LINK_IP}}",
+        "MASTER_PORT": "25000",
+        "NCCL_IB_HCA": "{{IB_HCA}}",
+        "NCCL_SOCKET_IFNAME": "{{LINK_IFACE}}",
+        "TP_SOCKET_IFNAME": "{{LINK_IFACE}}",
+        "GLOO_SOCKET_IFNAME": "{{LINK_IFACE}}",
+        "VLLM_HOST_IP": "{{HEAD_LINK_IP}}",
+        "WORKER_VLLM_HOST_IP": "{{WORKER_LINK_IP}}",
+        "HF_CACHE": "{{HOME}}/.cache/huggingface",
+        "WORKER_HF_CACHE": "{{HOME}}/.cache/huggingface",
+        "DSPARK_WORKER_HF_NFS": "1",
+        "VLLM_PORT": "{{API_PORT}}"
+      },
+      "export_paths": [
+        "{{HOME}}/.cache/huggingface"
+      ],
+      "prepare": [
+        "bash",
+        "./prepare-dspark-model-cache.sh",
+        "--official",
+        "--yes"
+      ],
+      "prepare_note": "Downloads the ~157 GiB Vision-Exp checkpoint onto the head; the worker mounts it over NFS. The DSpark image must be pulled on both Sparks (start.sh checks).",
+      "ready": [
+        {
+          "file": "{{HOME}}/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark/start-deepseek-v4-flash-dspark.sh"
+        },
+        {
+          "file": "{{HOME}}/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark/.env.dspark"
+        },
+        {
+          "dir": "{{HOME}}/.cache/huggingface/hub/models--deepseek-ai--DeepSeek-V4-Flash-Vision-Exp"
+        }
+      ],
+      "start_cmd": [
+        "./start-deepseek-v4-flash-dspark.sh"
+      ],
+      "stop_cmd": [
+        "./stop-deepseek-v4-flash-dspark.sh"
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "dsv41exl3": {
+      "order": 7,
+      "title": "DeepSeek V4.1 Flash EXL3 (vLLM)",
+      "tagline": "DeepSeek V4.1 Flash EXL3 2.9 bpw on vLLM with in-checkpoint DSpark drafts, 600K context.",
+      "engine": "vLLM \u00b7 EXL3 2.9-bit \u00b7 DSpark \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks",
+      "url": "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks.git",
+      "dir": "{{HOME}}/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks",
+      "served_id": "DeepSeek-v4.1-Flash-EXL3",
+      "served_match": [
+        "DeepSeek-v4.1-Flash-EXL3"
+      ],
+      "containers": [
+        "dsv41-exl3-head",
+        "dsv41-exl3-worker"
+      ],
+      "context": 600000,
+      "vision": true,
+      "experimental": true,
+      "notes": [
+        "This recipe runs its own NFS exporter container on port 2049; stop nfs-kernel-server (or use the TensorFold DeepSeek 1214 card) if it refuses to start."
+      ],
+      "perf": {
+        "decode": 31.6,
+        "peak": 54.0,
+        "concurrency": 4,
+        "prefill": 1055.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "dsv41exl3",
+        "name": "DeepSeek V4.1 Flash EXL3 (2x Spark)",
+        "context": 600000,
+        "max_tokens": 32768
+      },
+      "preset": "env_from_sample",
+      "env_file": ".env",
+      "env_sample": ".env.example",
+      "env": {
+        "HEAD_IP": "{{HEAD_LINK_IP}}",
+        "WORKER_IP": "{{WORKER_LINK_IP}}",
+        "WORKER_USER": "phastings",
+        "WORKER_SSH": "phastings@{{WORKER_LINK_IP}}",
+        "HEAD_CX7_IF": "{{LINK_IFACE}}",
+        "WORKER_CX7_IF": "{{LINK_IFACE}}",
+        "HEAD_CX7_IB": "{{IB_HCA}}",
+        "WORKER_CX7_IB": "{{IB_HCA}}",
+        "NCCL_IB_GID_INDEX": "{{GID_INDEX}}",
+        "HEAD_GID": "{{GID_INDEX}}",
+        "WORKER_GID": "{{GID_INDEX}}",
+        "PORT": "{{API_PORT}}"
+      },
+      "export_paths": [],
+      "prepare": [
+        "bash",
+        "./download.sh"
+      ],
+      "prepare_note": "download.sh fetches ~387 GiB (EXL3 39 shards + Engram shards 47/48). First start builds/pulls the image and shares weights over NFS.",
+      "ready": [
+        {
+          "file": "{{HOME}}/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks/start.sh"
+        },
+        {
+          "file": "{{HOME}}/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks/.env"
+        },
+        {
+          "file": "{{HOME}}/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks/model/config.json"
+        }
+      ],
+      "start_timeout_s": 3600,
+      "min_free_gib": 104
+    },
+    "inkling": {
+      "order": 8,
+      "title": "Inkling 2 Small",
+      "tagline": "Inkling 2 Small EXL3 2.55-bit on TensorFold with its vision tower and DSpark drafts, 524K context.",
+      "engine": "TensorFold Zig \u00b7 EXL3 2.55-bit \u00b7 DSpark \u00b7 2 or 4 Sparks",
+      "repo": "MiaAI-Lab/Inkling-2-Small-DGX-Sparks",
+      "url": "https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks.git",
+      "dir": "{{HOME}}/Inkling-2-Small-DGX-Sparks",
+      "served_id": "Inkling-2-Small",
+      "served_match": [
+        "Inkling-2-Small"
+      ],
+      "containers": [
+        "inkling2-small-tf"
+      ],
+      "context": 524288,
+      "vision": true,
+      "perf": {
+        "decode": 40.7,
+        "peak": 83.4,
+        "concurrency": 4,
+        "prefill": 2471.9,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "inkling",
+        "name": "Inkling 2 Small (2x Spark)",
+        "context": 524288,
+        "max_tokens": 32768
+      },
+      "preset": "env_from_sample",
+      "env_file": ".env",
+      "env_sample": "",
+      "env_literal": {
+        "WORKER1": "{{WORKER}}",
+        "MASTER_ADDR": "{{HEAD_LINK_IP}}",
+        "NFS_SERVER": "{{HEAD_LINK_IP}}",
+        "WORKER_WEIGHTS": "nfs",
+        "PORT": "{{API_PORT}}",
+        "CONTEXT": "524288",
+        "PARALLEL": "4"
+      },
+      "export_paths": [
+        "{{HOME}}/models/hf/Inkling-2-Small-EXL3-2.55bpw-g28"
+      ],
+      "prepare": [
+        "bash",
+        "./scripts/prepare.sh"
+      ],
+      "prepare_note": "prepare.sh builds the TensorFold image and downloads the ~188 GiB checkpoint into ~/models/hf/Inkling-2-Small-EXL3-2.55bpw-g28 (also needs that folder exported over NFS to the worker).",
+      "ready": [
+        {
+          "file": "{{HOME}}/Inkling-2-Small-DGX-Sparks/start.sh"
+        },
+        {
+          "file": "{{HOME}}/Inkling-2-Small-DGX-Sparks/.env"
+        },
+        {
+          "file": "{{HOME}}/.local/state/inkling2-small-tf/prepared"
+        }
+      ],
+      "start_timeout_s": 7200,
+      "min_free_gib": 104
+    },
+    "mimo": {
+      "order": 9,
+      "title": "MiMo V2.6 Flash",
+      "tagline": "MiMo V2.6 Flash in MXFP4 on SGLang TP2/EP2 with EAGLE drafts, up to 1M context.",
+      "engine": "SGLang \u00b7 MXFP4 \u00b7 EAGLE \u00b7 2 Sparks",
+      "repo": "MiaAI-Lab/MiMo-V2.6-Flash-2x-DGX-Sparks",
+      "url": "https://github.com/MiaAI-Lab/MiMo-V2.6-Flash-2x-DGX-Sparks.git",
+      "dir": "{{HOME}}/MiMo-V2.6-Flash-2x-DGX-Sparks",
+      "served_id": "MiMo-v2.6-Flash",
+      "served_match": [
+        "MiMo-v2.6-Flash"
+      ],
+      "containers": [
+        "mimo26-tp2-head",
+        "mimo26-tp2-worker"
+      ],
+      "context": 1048576,
+      "vision": true,
+      "experimental": true,
+      "notes": [
+        "SGLang MXFP4 recipe: first start builds its image and downloads the checkpoint via ./start.sh download. It exports weights with its own NFS container on port 2049."
+      ],
+      "perf": {
+        "decode": 35.0,
+        "peak": 120.0,
+        "concurrency": 8,
+        "prefill": 2317.0,
+        "source": "mia-ai.net recipe card (2 Sparks)"
+      },
+      "openclaw": {
+        "provider": "mimo",
+        "name": "MiMo V2.6 Flash (2x Spark)",
+        "context": 1048576,
+        "max_tokens": 32768
+      },
+      "preset": "env_from_sample",
+      "env_file": ".env",
+      "env_sample": ".env.example",
+      "env": {
+        "HEAD_IP": "{{HEAD_LINK_IP}}",
+        "WORKER_IPS": "{{WORKER_LINK_IP}}",
+        "WORKER_HOSTS": "{{WORKER_LINK_IP}}",
+        "WORKER_USER": "phastings",
+        "SSH_IDENTITY": "{{HOME}}/.ssh/id_ed25519",
+        "FABRIC_IFACE": "{{LINK_IFACE}}",
+        "GLOO_SOCKET_IFNAME": "{{LINK_IFACE}}",
+        "NCCL_SOCKET_IFNAME": "{{LINK_IFACE}}",
+        "IB_HCA": "{{IB_HCA}}",
+        "MODEL_DIR": "{{HOME}}/NewModels/MiMo-V2.6-Flash-RL",
+        "WORKER_DIR": "/home/phastings/mimo26-tp2",
+        "WORKER_SSD_DIR": "/home/phastings/mimo26-tp2/ssd",
+        "PORT": "{{API_PORT}}",
+        "NFS_SERVER_IP_1": "{{HEAD_LINK_IP}}",
+        "NFS_CLIENTS": "{{WORKER_LINK_IP}}"
+      },
+      "export_paths": [],
+      "prepare": [
+        "bash",
+        "./start.sh",
+        "download"
+      ],
+      "prepare_note": "Downloads the MiMo V2.6 Flash checkpoint into ~/NewModels/MiMo-V2.6-Flash-RL; the first serve pulls/builds the SGLang image on both Sparks.",
+      "ready": [
+        {
+          "file": "{{HOME}}/MiMo-V2.6-Flash-2x-DGX-Sparks/start.sh"
+        },
+        {
+          "file": "{{HOME}}/MiMo-V2.6-Flash-2x-DGX-Sparks/.env"
+        },
+        {
+          "file": "{{HOME}}/NewModels/MiMo-V2.6-Flash-RL/config.json"
+        }
+      ],
+      "start_timeout_s": 5400,
+      "min_free_gib": 104
+    }
+  }
+}

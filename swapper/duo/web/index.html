@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Spark Duo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%232e6b55'/%3E%3Cpath d='M17 6 10 18h5l-1 8 7-12h-5z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/duo.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div id="app" class="shell">
+
+  <p id="boot-note" class="boot-note muted">Loading Spark Duo… If this stays, reload the page. It needs JavaScript.</p>
+
+  <!-- One-time setup / sign-in -->
+  <section id="gate" class="gate" hidden>
+    <div class="gate-card">
+      <div class="mark" aria-hidden="true"></div>
+      <h1 id="gate-title">Spark Duo</h1>
+      <p id="gate-sub" class="muted"></p>
+      <form id="gate-form" autocomplete="on">
+        <label>Username
+          <input id="gate-user" name="username" autocomplete="username" required maxlength="64" autocapitalize="off" spellcheck="false">
+        </label>
+        <label>Password
+          <input id="gate-pass" name="password" type="password" required autocomplete="current-password">
+        </label>
+        <label id="gate-pass2-wrap" hidden>Confirm password
+          <input id="gate-pass2" type="password" minlength="8" autocomplete="new-password">
+        </label>
+        <p id="gate-err" class="err" role="alert"></p>
+        <button id="gate-btn" class="btn primary wide" type="submit">Continue</button>
+      </form>
+      <p class="muted small gate-ver" id="gate-ver" hidden></p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="dash" hidden>
+    <header class="top">
+      <div class="brand"><span class="mark small" aria-hidden="true"></span><span class="brand-name">Spark Duo</span><span class="plat" id="plat">2 × DGX Spark</span></div>
+      <nav class="tabs" aria-label="Sections">
+        <button class="tab on" data-tab="models" id="tab-models">Models</button>
+        <button class="tab" data-tab="connect" id="tab-connect">Connect</button>
+        <button class="tab" data-tab="users" id="tab-users" hidden>Users</button>
+      </nav>
+      <nav class="acct" aria-label="Account">
+        <span class="who" id="who"></span>
+        <button class="link" id="btn-pw">Change password</button>
+        <button class="link" id="btn-logout">Sign out</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- ── Models tab ── -->
+      <div id="pane-models">
+        <div class="now" id="now">
+          <span class="pulse" id="now-dot"></span>
+          <div>
+            <div class="eyebrow" id="now-eyebrow">Now serving</div>
+            <div class="now-title" id="now-title">Checking…</div>
+            <div class="muted small" id="now-sub"></div>
+          </div>
+          <button class="btn ghost small now-stop" id="btn-stop" hidden title="Stop the model on both Sparks">Stop it</button>
+        </div>
+
+        <div class="pair" id="pair"></div>
+
+        <section class="panel" id="progress" hidden>
+          <div class="panel-head">
+            <h2 id="progress-title">Switching</h2>
+            <span class="row">
+              <span class="muted small" id="progress-time"></span>
+              <button class="btn ghost small danger" id="progress-cancel" type="button" hidden>Cancel</button>
+            </span>
+          </div>
+          <ol class="steps" id="steps"></ol>
+          <p class="note" id="progress-note" hidden></p>
+          <details id="log-wrap" open>
+            <summary>Details</summary>
+            <pre id="log" class="log"></pre>
+          </details>
+        </section>
+
+        <section class="panel" id="minstall" hidden>
+          <div class="panel-head">
+            <h2 id="minstall-title">Installing</h2>
+            <span class="muted small" id="minstall-time"></span>
+          </div>
+          <ol class="steps" id="minstall-steps"></ol>
+          <p class="note" id="minstall-note" hidden></p>
+          <details id="minstall-log-wrap" open>
+            <summary>Details</summary>
+            <pre id="minstall-log" class="log"></pre>
+          </details>
+        </section>
+
+        <div class="cards" id="cards"></div>
+
+        <p class="muted small">Models are two-Spark recipes from <a href="https://mia-ai.net/models?for=spark%3A2" target="_blank" rel="noopener">mia-ai.net/models?for=spark:2</a>. A switch stops whatever is running on both Sparks, waits for memory, starts the new pair on the head and the worker, checks it answers, and points OpenClaw on both Sparks at it.</p>
+      </div>
+
+      <!-- ── Connect tab ── -->
+      <div id="pane-connect" hidden>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Your pair's model API</h2>
+            <button class="btn ghost small" id="btn-test">Test it</button>
+          </div>
+          <p class="muted small">Any OpenAI-compatible app on your network can use the model the pair is serving. Both Sparks run the same server: the head answers on its LAN address, the worker over the direct ConnectX link.</p>
+          <div id="api-rows"></div>
+          <p class="note slim" id="test-result" hidden></p>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>OpenClaw (both Sparks)</h2></div>
+          <p class="muted small">A switch rewrites each Spark's <code>~/.openclaw/openclaw.json</code> so its primary model is the pair's serving model, and restarts the OpenClaw gateway there.</p>
+          <div id="oc-rows"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Certificate</h2><a href="/cert.crt" download class="btn ghost small">Download the certificate</a></div>
+          <p class="muted small">This page and the API use a self-signed certificate. Accept the browser warning once, or add this certificate to your trust store.</p>
+        </section>
+      </div>
+
+      <!-- ── Users tab (admin) ── -->
+      <div id="pane-users" hidden>
+        <section class="panel">
+          <div class="panel-head"><h2>Users</h2><button class="btn primary small" id="btn-add-user">Add user</button></div>
+          <p class="muted small">Anyone with an account can view what the pair is serving, swap models, stop a model, install a pair recipe and read the connection details. Only admins can manage users.</p>
+          <table class="users">
+            <thead><tr><th>Username</th><th>Role</th><th>Created</th><th>Last sign-in</th><th></th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </section>
+      </div>
+    </main>
+
+    <div class="ver-row">
+      <p class="muted small ver" id="ver"></p>
+      <label class="theme-foot">Theme <select id="theme-foot"></select></label>
+    </div>
+  </section>
+
+  <dialog id="pw">
+    <form id="pw-form" method="dialog">
+      <h3>Change password</h3>
+      <label>Current password <input id="pw-cur" type="password" autocomplete="current-password" required></label>
+      <label>New password <input id="pw-new" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p id="pw-err" class="err" role="alert"></p>
+      <div class="row end">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="pw-ok" value="ok">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="add-user">
+    <form id="add-user-form" method="dialog">
+      <h3>Add user</h3>
+      <label>Username <input id="au-name" maxlength="64" required autocapitalize="off" spellcheck="false"></label>
+      <label>Password <input id="au-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Role
+        <select id="au-role"><option value="user">user</option><option value="admin">admin</option></select>
+      </label>
+      <p id="au-err" class="err" role="alert"></p>
+      <div class="row end">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="au-ok" value="ok">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="reset-pw">
+    <form id="reset-pw-form" method="dialog">
+      <h3>Reset password</h3>
+      <p class="muted small" id="reset-pw-who"></p>
+      <label>New password <input id="rp-pass" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p id="rp-err" class="err" role="alert"></p>
+      <div class="row end">
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="rp-ok" value="ok">Reset</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+</body>
+</html>

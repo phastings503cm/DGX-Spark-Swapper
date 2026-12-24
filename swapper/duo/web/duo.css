@@ -1,0 +1,27 @@
+/* Spark Duo: additions on top of the Spark Swapper base stylesheet (app.css). */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 16px 0 18px; }
+.node { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-direction: column; gap: 4px; }
+.node .node-head { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.node .node-role { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.node .node-meta { font-size: 13px; color: var(--muted); }
+.node .pulse { width: 10px; height: 10px; }
+.node.down { border-color: var(--bad); }
+.card .facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.card .facts .chip { font-variant-numeric: tabular-nums; }
+.card .why { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.card .notes { font-size: 13px; color: var(--warn-text); margin: 8px 0 0; }
+.card .notes li { margin: 4px 0; }
+.card.experimental .tag { background: var(--warn-soft); color: var(--warn-text); }
+.card .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.card .btn-row .spacer { flex: 1; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 14px; margin: 8px 0 0; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; word-break: break-all; }
+.kv code { font: 12.5px/1.4 var(--mono); }
+.pill-ok { color: var(--ok-text); }
+.pill-bad { color: var(--bad-text); }
+dialog { border: 1px solid var(--line); border-radius: min(16px, var(--round)); background: var(--card); color: var(--ink); padding: 22px; width: min(420px, 92vw); }
+dialog::backdrop { background: var(--backdrop); }
+dialog form { display: flex; flex-direction: column; gap: 10px; }
+dialog h3 { margin: 0; }
+@media (max-width: 700px) { .top { grid-template-areas: "brand acct" "tabs tabs"; } }

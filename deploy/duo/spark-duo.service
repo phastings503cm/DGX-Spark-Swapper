@@ -1,0 +1,19 @@
+[Unit]
+Description=Spark Duo — dual DGX Spark model switcher portal (https :8998)
+After=network-online.target docker.service
+Wants=network-online.target docker.service
+
+[Service]
+Type=simple
+User=root
+Environment=HOME=/root
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/spark-duo/app.py
+Restart=always
+RestartSec=3
+# A swap launches the pair recipe's start.sh and its helpers; restarting this web service
+# must not kill them mid-load.
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
