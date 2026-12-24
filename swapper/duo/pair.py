@@ -886,7 +886,7 @@ class PairEngine:
             except OSError:
                 pass
             self._write_owned(path, payload)
-            rc, out = sh(["systemctl", "restart", self.openclaw["unit"]], timeout=90)
+            rc, out = sh(["systemctl", "restart", "--no-block", self.openclaw["unit"]], timeout=30)
             job.say(out or ("OpenClaw gateway restarted." if rc == 0 else f"restart rc={rc}"))
             self._wait_gateway_head(job)
             self._validate_head_openclaw(job)
@@ -906,7 +906,8 @@ class PairEngine:
             rc, out = self.worker_ssh(
                 f"PATH={self.home}/.local/bin:{self.home}/.npm-global/bin:/usr/local/bin:/usr/bin:/bin "
                 f"{self.openclaw['bin']} config validate 2>&1; "
-                f"sudo -n systemctl restart {self.openclaw['unit']} 2>&1 || systemctl --user restart {self.openclaw['unit']} 2>&1",
+                f"sudo -n systemctl restart --no-block {self.openclaw['unit']} 2>&1 || "
+                f"systemctl --user restart --no-block {self.openclaw['unit']} 2>&1",
                 timeout=90)
             job.say(out)
             if "valid" not in out.lower() and rc != 0:
